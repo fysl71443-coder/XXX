@@ -86,6 +86,9 @@ const POTENTIALLY_DIRECT_TABLE_APIS = [
 
 function readFile(filePath) {
   try {
+    if (filePath.includes('..') || path.isAbsolute(filePath)) {
+      return null;
+    }
     return fs.readFileSync(filePath, 'utf8');
   } catch (e) {
     return null;
@@ -171,8 +174,18 @@ function auditScreen(screenName, screenConfig) {
   };
   
   screenConfig.files.forEach(file => {
-    const filePath = path.join(FRONTEND_DIR, file);
-    const content = readFile(filePath);
+    const base = path.resolve(FRONTEND_DIR);
+    const target = path.resolve(base, file);
+    const relative = path.relative(base, target);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
+      results.issues.push({
+        type: 'file_not_found',
+        file: file,
+        severity: 'warning'
+      });
+      return;
+    }
+    const content = readFile(target);
     
     if (!content) {
       results.issues.push({
