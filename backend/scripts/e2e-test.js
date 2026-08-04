@@ -289,6 +289,12 @@ function getTestData(endpoint, dependencies = {}) {
 // Helper to get first available ID from database
 async function getFirstAvailableId(table, column = 'id') {
   try {
+    if (!/^[a-zA-Z0-9_]+$/.test(table)) {
+      throw new Error('Invalid input');
+    }
+    if (!/^[a-zA-Z0-9_]+$/.test(column)) {
+      throw new Error('Invalid input');
+    }
     const rows = await runQuery(`SELECT ${column} FROM ${table} ORDER BY ${column} ASC LIMIT 1`);
     return rows[0]?.[column] || null;
   } catch (e) {

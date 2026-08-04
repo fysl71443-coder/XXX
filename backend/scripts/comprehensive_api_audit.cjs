@@ -194,8 +194,16 @@ async function testEndpoint(endpoint, client) {
 function generateRepairSQL(issues, table) {
   const sql = [];
   
+  if (!/^[a-zA-Z0-9_]+$/.test(table)) {
+    throw new Error('Invalid input');
+  }
+  
   for (const issue of issues) {
     if (issue.type === 'missing_field' || issue.type === 'null_value') {
+      if (!/^[a-zA-Z0-9_]+$/.test(issue.field)) {
+        throw new Error('Invalid input');
+      }
+      
       let defaultValue = 'NULL';
       if (issue.field === 'branch') defaultValue = "'china_town'";
       else if (issue.field === 'status') defaultValue = "'draft'";
