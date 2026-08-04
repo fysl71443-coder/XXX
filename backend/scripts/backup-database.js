@@ -106,10 +106,17 @@ async function restoreBackup(backupFile) {
     process.exit(1);
   }
 
+  const base = path.resolve(BACKUP_PATH);
   const filepath = path.isAbsolute(backupFile) ? backupFile : path.join(BACKUP_PATH, backupFile);
+  const target = path.resolve(filepath);
+  const relative = path.relative(base, target);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) {
+    console.error(`❌ Invalid backup file path`);
+    process.exit(1);
+  }
   
-  if (!fs.existsSync(filepath)) {
-    console.error(`❌ Backup file not found: ${filepath}`);
+  if (!fs.existsSync(target)) {
+    console.error(`❌ Backup file not found: ${target}`);
     process.exit(1);
   }
 
@@ -122,7 +129,7 @@ async function restoreBackup(backupFile) {
   const db = parseConnectionString(dbUrl);
   
   console.log(`⚠️  WARNING: This will overwrite the database "${db.database}"`);
-  console.log(`   Restoring from: ${filepath}`);
+  console.log(`   Restoring from: ${target}`);
   console.log(`   Press Ctrl+C to cancel...`);
   
   // Wait 5 seconds for user to cancel
@@ -132,11 +139,11 @@ async function restoreBackup(backupFile) {
     const env = { ...process.env, PGPASSWORD: db.password };
     
     // Decompress if needed
-    let sqlFile = filepath;
-    if (filepath.endsWith('.gz')) {
+    let sqlFile = target;
+    if (target.endsWith('.gz')) {
       console.log('📦 Decompressing backup...');
-      execSync(`gunzip -k "${filepath}"`, { stdio: 'inherit' });
-      sqlFile = filepath.slice(0, -3);
+      execSync(`gunzip -k "${target}"`, { stdio: 'inherit' });
+      sqlFile = target.slice(0, -3);
     }
     
     console.log('🔄 Restoring database...');
@@ -146,7 +153,7 @@ async function restoreBackup(backupFile) {
     );
     
     // Clean up decompressed file
-    if (filepath.endsWith('.gz') && fs.existsSync(sqlFile)) {
+    if (target.endsWith('.gz') && fs.existsSync(sqlFile)) {
       fs.unlinkSync(sqlFile);
     }
     
