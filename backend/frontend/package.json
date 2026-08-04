@@ -10,7 +10,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^13.5.0",
-    "axios": "^1.13.2",
+    "axios": "^1.19.0",
     "framer-motion": "^12.23.26",
     "lucide-react": "^0.473.0",
     "pdfmake": "^0.2.10",
