@@ -332,6 +332,12 @@ function generateRepairSQL(issues, endpoint) {
     if (issue.type === 'missing_field' || issue.type === 'null_value') {
       const table = endpoint.schema || 'unknown';
       if (table !== 'unknown') {
+        if (!/^[a-zA-Z0-9_]+$/.test(table)) {
+          throw new Error('Invalid input');
+        }
+        if (!/^[a-zA-Z0-9_]+$/.test(issue.field)) {
+          throw new Error('Invalid input');
+        }
         // Get default value based on field type
         let defaultValue = 'NULL';
         if (issue.expected_type === 'text') {

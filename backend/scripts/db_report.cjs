@@ -9,6 +9,7 @@ async function tableExists(client, name) {
 }
 
 async function countRows(client, name) {
+  if (!/^[a-zA-Z0-9_]+$/.test(name)) throw new Error('Invalid input');
   const { rows } = await client.query(`SELECT COUNT(*)::int AS c FROM "${name}"`);
   return rows && rows[0] ? rows[0].c : 0;
 }

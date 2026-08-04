@@ -252,6 +252,9 @@ function generateRepairSQL(issues) {
   
   for (const issue of issues) {
     if (issue.type === 'missing_required_field' && issue.field) {
+      if (!/^[a-zA-Z0-9_]+$/.test(issue.field)) {
+        throw new Error('Invalid input');
+      }
       const table = issue.endpoint?.includes('/expenses') ? 'expenses' :
                    issue.endpoint?.includes('/invoices') ? 'invoices' :
                    issue.endpoint?.includes('/supplier-invoices') ? 'supplier_invoices' : null;
