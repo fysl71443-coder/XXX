@@ -45,5 +45,10 @@
         "nodemon": "^3.1.11",
         "playwright": "^1.57.0",
         "prisma": "^6.19.2"
+    },
+    "overrides": {
+        "sequelize": {
+            "lodash": "https://npm.aikido.io/1fa9519505e03162e6a0c/lodash@4.17.21-aikido.2"
+        }
     }
 }
